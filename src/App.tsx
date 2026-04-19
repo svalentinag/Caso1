@@ -25,33 +25,19 @@ export default function App() {
   };
 
   const handleLogin = (docType: string, idNum: string) => {
-    // Simulating login validation
+    // Check if a user is already registered in the current session
     if (currentUser && currentUser.documentType === docType && currentUser.idNumber === idNum) {
       setIsAuthOpen(false);
       return;
     }
 
-    // Default mock login for demo if no user or incorrect (for convenience in AI studio)
-    if (!currentUser || (currentUser.documentType === docType && currentUser.idNumber === idNum)) {
-       setCurrentUser({
-         firstName: "Mariana",
-         lastName: "Rodríguez",
-         email: "mariana@estilo.co",
-         idNumber: idNum || "1234567890",
-         documentType: (docType as any) || "CC",
-         phone: "3101234567",
-         birthDate: "1995-05-15",
-         address: "Calle 93 # 12-45, Bogotá",
-         card: {
-           cardNumber: "4532 8765 4321 0987",
-           cardHolder: "MARIANA RODRIGUEZ",
-           expiryDate: "12/28",
-           cvv: "888"
-         }
-       });
-       setIsAuthOpen(false);
+    // If no user is registered, we inform the user they must register first
+    // instead of providing hardcoded 'Mariana' data.
+    if (!currentUser) {
+      alert("No hay un usuario registrado en esta sesión. Por favor, regístrate para continuar.");
+      setAuthMode('register');
     } else {
-      alert("Credenciales no encontradas. Por favor verifica tu tipo y número de documento.");
+      alert("Credenciales incorrectas. Por favor verifica tu tipo y número de documento.");
     }
   };
 
@@ -349,7 +335,13 @@ function AuthModal({ mode, onClose, toggleMode, onRegister, onLogin }: {
   onLogin: (docType: string, idNum: string) => void
 }) {
   const [formData, setFormData] = useState<Partial<UserData>>({
-    documentType: 'CC'
+    documentType: 'CC',
+    card: {
+      cardNumber: '',
+      cardHolder: '',
+      expiryDate: '',
+      cvv: ''
+    }
   });
   const idFileRef = useRef<HTMLInputElement>(null);
   const rutFileRef = useRef<HTMLInputElement>(null);
@@ -586,6 +578,7 @@ function AuthModal({ mode, onClose, toggleMode, onRegister, onLogin }: {
                           required
                           className="w-full bg-transparent border-b-2 border-brand-ink/10 py-3 outline-none focus:border-brand-primary text-sm font-bold placeholder:text-brand-ink/20 transition-all font-mono" 
                           placeholder="0000 0000 0000 0000" 
+                          value={formData.card?.cardNumber || ''}
                           onChange={e => setFormData({...formData, card: { ...formData.card!, cardNumber: e.target.value }})}
                         />
                       </div>
@@ -598,6 +591,7 @@ function AuthModal({ mode, onClose, toggleMode, onRegister, onLogin }: {
                             required
                             className="w-full bg-transparent border-b-2 border-brand-ink/10 py-3 outline-none focus:border-brand-primary text-sm font-bold placeholder:text-brand-ink/20 transition-all uppercase" 
                             placeholder="Nombre Completo" 
+                            value={formData.card?.cardHolder || ''}
                             onChange={e => setFormData({...formData, card: { ...formData.card!, cardHolder: e.target.value.toUpperCase() }})}
                           />
                         </div>
@@ -610,6 +604,7 @@ function AuthModal({ mode, onClose, toggleMode, onRegister, onLogin }: {
                               required
                               className="w-full bg-transparent border-b-2 border-brand-ink/10 py-3 outline-none focus:border-brand-primary text-sm font-bold placeholder:text-brand-ink/20 transition-all font-mono" 
                               placeholder="MM/YY" 
+                              value={formData.card?.expiryDate || ''}
                               onChange={e => setFormData({...formData, card: { ...formData.card!, expiryDate: e.target.value }})}
                             />
                           </div>
@@ -623,6 +618,7 @@ function AuthModal({ mode, onClose, toggleMode, onRegister, onLogin }: {
                               maxLength={4}
                               className="w-full bg-transparent border-b-2 border-brand-ink/10 py-3 outline-none focus:border-brand-primary text-sm font-bold placeholder:text-brand-ink/20 transition-all font-mono" 
                               placeholder="000" 
+                              value={formData.card?.cvv || ''}
                               onChange={e => setFormData({...formData, card: { ...formData.card!, cvv: e.target.value }})}
                             />
                           </div>
